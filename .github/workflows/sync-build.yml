@@ -13,8 +13,15 @@ on:
         default: true
         type: boolean
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
+
+env:
+  FLUTTER_VERSION: '3.44.8'
 
 jobs:
   analyze:
@@ -25,11 +32,14 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'master'
           cache: true
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          git config --global core.longpaths true
+          flutter pub get
 
       - name: Analyze project
         run: flutter analyze --no-fatal-infos
@@ -45,10 +55,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'master'
           cache: true
 
       - name: Restore Android signing keystore (if configured)
@@ -72,41 +84,53 @@ jobs:
           fi
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          git config --global core.longpaths true
+          flutter pub get
 
       - name: Build APKs (split-per-abi)
-        run: flutter build apk --release --split-per-abi
+        run: |
+          flutter build apk -t lib/src/main.dart --release --split-per-abi
+          mkdir -p dist-android
+          cp build/app/outputs/apk/release/app-arm64-v8a-release.apk dist-android/JHenTai-Sync-arm64-v8a.apk
+          cp build/app/outputs/apk/release/app-armeabi-v7a-release.apk dist-android/JHenTai-Sync-armeabi-v7a.apk
 
       - name: Upload Android APKs
         uses: actions/upload-artifact@v4
         with:
           name: jhentai-sync-android
-          path: |
-            build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-            build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
+          path: dist-android/*.apk
 
   build-windows:
     name: Build Windows x64
-    runs-on: windows-latest
+    runs-on: windows-2022
     needs: analyze
     steps:
       - uses: actions/checkout@v4
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'master'
           cache: true
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          git config --global core.longpaths true
+          flutter pub get
 
       - name: Build Windows release
-        run: flutter build windows --release
+        run: flutter build windows -t lib/src/main.dart --release
 
       - name: Archive Windows bundle
         shell: pwsh
         run: |
-          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "JHenTai-Sync-Windows-x64.zip" -Force
+          $DestDir = "build\windows\JHenTai-Sync-Windows-x64"
+          $SrcDir = "build\windows\x64\runner\Release"
+          New-Item -Path $DestDir -ItemType Directory -Force | Out-Null
+          Copy-Item "$SrcDir\*" -Destination $DestDir -Recurse -Force
+          Copy-Item -Filter *.dll -Path "windows\*" -Destination $DestDir -Force -ErrorAction SilentlyContinue
+          Compress-Archive -Path "$DestDir\*" -DestinationPath "JHenTai-Sync-Windows-x64.zip" -Force
 
       - name: Upload Windows ZIP
         uses: actions/upload-artifact@v4
