@@ -1,12 +1,8 @@
 name: Build & Release
 
-# Trigger on push to master branch or with a tag
+# Disabled auto-trigger on fork; use sync-build.yml instead
 on:
-  push:
-    branches:
-      - 'master'
-    tags:
-      - v*
+  workflow_dispatch:
 
 # If previous workflow is still running, we push again, we will cancel the previous workflow
 concurrency:

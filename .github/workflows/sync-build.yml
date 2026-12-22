@@ -88,9 +88,43 @@ jobs:
           git config --global core.longpaths true
           flutter pub get
 
+      - name: Configure Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
+          def MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+          def prependMirror = { repoHandler ->
+              try {
+                  def m = repoHandler.maven { url = MIRROR_URL }
+                  repoHandler.remove(m)
+                  repoHandler.addFirst(m)
+              } catch (Throwable ignored) {}
+          }
+
+          gradle.settingsEvaluated { settings ->
+              prependMirror(settings.pluginManagement.repositories)
+              prependMirror(settings.dependencyResolutionManagement.repositories)
+          }
+
+          gradle.allprojects { proj ->
+              prependMirror(proj.buildscript.repositories)
+              prependMirror(proj.repositories)
+          }
+          EOF
+
       - name: Build APKs (split-per-abi)
         run: |
-          flutter build apk -t lib/src/main.dart --release --split-per-abi
+          for attempt in 1 2 3; do
+            echo "=== Android APK build attempt $attempt ==="
+            if flutter build apk -t lib/src/main.dart --release --split-per-abi; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep 15
+          done
           mkdir -p dist-android
           cp build/app/outputs/apk/release/app-arm64-v8a-release.apk dist-android/JHenTai-Sync-arm64-v8a.apk
           cp build/app/outputs/apk/release/app-armeabi-v7a-release.apk dist-android/JHenTai-Sync-armeabi-v7a.apk
