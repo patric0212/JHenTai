@@ -7,6 +7,7 @@ import 'package:jhentai/src/model/gallery.dart';
 
 import '../model/gallery_comment.dart';
 import '../model/gallery_tag.dart';
+import 'cf_sync_service.dart';
 import 'jh_service.dart';
 import 'log.dart';
 
@@ -101,6 +102,7 @@ class LocalBlockRuleService with JHLifeCircleBeanErrorCatch implements JHLifeCir
       ),
     );
 
+    cfSyncService.onConfigChanged('blockRules');
     return Future.value((success: true, msg: null));
   }
 
@@ -132,6 +134,7 @@ class LocalBlockRuleService with JHLifeCircleBeanErrorCatch implements JHLifeCir
       }
     });
 
+    cfSyncService.onConfigChanged('blockRules');
     return Future.value((success: true, msg: null));
   }
 
@@ -144,7 +147,27 @@ class LocalBlockRuleService with JHLifeCircleBeanErrorCatch implements JHLifeCir
       return Future.value((success: false, msg: 'Update database failed'));
     }
 
+    cfSyncService.onConfigChanged('blockRules');
     return Future.value((success: true, msg: null));
+  }
+
+  /// Replace all local block rules atomically (used by cloud sync)
+  Future<void> replaceAllBlockRules(List<LocalBlockRule> rules) async {
+    await appDb.transaction(() async {
+      await appDb.delete(appDb.blockRule).go();
+      for (LocalBlockRule rule in rules) {
+        if (rule.groupId == null) continue;
+        await BlockRuleDao.insertBlockRule(
+          BlockRuleCompanion.insert(
+            groupId: rule.groupId!,
+            target: rule.target.code,
+            attribute: rule.attribute.code,
+            pattern: rule.pattern.code,
+            expression: rule.expression,
+          ),
+        );
+      }
+    });
   }
 
   Future<bool> existsGroup(String groupId) {

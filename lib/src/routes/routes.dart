@@ -22,6 +22,7 @@ import 'package:jhentai/src/pages/setting/account/login/login_page.dart';
 import 'package:jhentai/src/pages/setting/advanced/setting_advanced_page.dart';
 import 'package:jhentai/src/pages/setting/cloud/config_sync/config_sync_page.dart';
 import 'package:jhentai/src/pages/setting/cloud/setting_cloud_page.dart';
+import 'package:jhentai/src/pages/setting/cf_sync/setting_cf_sync_page.dart';
 import 'package:jhentai/src/pages/setting/download/extra_gallery_scan_path/extra_gallery_scan_path_page.dart';
 import 'package:jhentai/src/pages/setting/download/setting_download_page.dart';
 import 'package:jhentai/src/pages/setting/eh/setting_eh_page.dart';
@@ -104,6 +105,7 @@ class Routes {
   static const String settingPerformance = "/setting_performance";
   static const String settingMouseWheel = "/setting_mouse_wheel";
   static const String settingCloud = "/setting_cloud";
+  static const String settingCfSync = "/setting_cfSync";
   static const String settingSecurity = "/setting_security";
   static const String settingAbout = "/setting_about";
   static const String settingKeyboardShortcuts = "/setting_read/keyboard_shortcuts";
@@ -359,6 +361,11 @@ class Routes {
     EHPage(
       name: settingAbout,
       page: () => const SettingAboutPage().withEscOrFifthButton2BackRightRoute(),
+      transition: defaultTransition,
+    ),
+    EHPage(
+      name: settingCfSync,
+      page: () => const SettingCfSyncPage().withEscOrFifthButton2BackRightRoute(),
       transition: defaultTransition,
     ),
     EHPage(

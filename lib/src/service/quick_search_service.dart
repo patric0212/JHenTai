@@ -10,6 +10,7 @@ import 'package:jhentai/src/model/search_config.dart';
 import 'package:jhentai/src/utils/toast_util.dart';
 
 import '../widget/eh_search_config_dialog.dart';
+import 'cf_sync_service.dart';
 import 'jh_service.dart';
 import 'log.dart';
 
@@ -62,6 +63,7 @@ class QuickSearchService extends GetxController with JHLifeCircleBeanWithConfigS
     quickSearchConfigs[name] = searchConfig;
     await saveBeanConfig();
     updateSafely();
+    cfSyncService.onConfigChanged('quickSearch');
     
     toast('saveSuccess'.tr);
   }
@@ -72,6 +74,7 @@ class QuickSearchService extends GetxController with JHLifeCircleBeanWithConfigS
     quickSearchConfigs.remove(name);
     await saveBeanConfig();
     update();
+    cfSyncService.onConfigChanged('quickSearch');
   }
 
   Future<void> reOrderQuickSearch(int oldIndex, int newIndex) async {
@@ -84,6 +87,7 @@ class QuickSearchService extends GetxController with JHLifeCircleBeanWithConfigS
     quickSearchConfigs = LinkedHashMap.fromEntries(entries);
     await saveBeanConfig();
     updateSafely();
+    cfSyncService.onConfigChanged('quickSearch');
   }
 
   Future<void> handleUpdateQuickSearch(MapEntry<String, SearchConfig> oldConfig) async {
@@ -122,6 +126,7 @@ class QuickSearchService extends GetxController with JHLifeCircleBeanWithConfigS
     quickSearchConfigs = LinkedHashMap.fromEntries(entries);
     await saveBeanConfig();
     updateSafely();
+    cfSyncService.onConfigChanged('quickSearch');
     
     toast('updateSuccess'.tr);
   }

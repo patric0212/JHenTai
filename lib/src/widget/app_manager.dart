@@ -12,6 +12,7 @@ import '../routes/routes.dart';
 import '../setting/security_setting.dart';
 import '../setting/style_setting.dart';
 import '../service/log.dart';
+import '../service/cf_sync_service.dart';
 import '../utils/route_util.dart';
 
 typedef DidChangePlatformBrightnessCallback = void Function();
@@ -168,6 +169,7 @@ class _AppManagerState extends State<AppManager> with WidgetsBindingObserver {
 
   void _onResume() {
     log.debug('App is shown');
+    cfSyncService.onAppResumed();
 
     if (!inBlur) {
       return;

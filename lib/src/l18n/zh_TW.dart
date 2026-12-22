@@ -956,6 +956,25 @@ favnote：配對收藏備註
       'permissionPermanentlyDeniedHint': '保存到相簿需要相應權限。請在系統設定中為應用開啟完全訪問權限',
       'goToSetting': '去設定',
       'other': '其它',
+
+      /// cf sync
+      'cfSync': '雲端同步',
+      'cfSyncEnable': '啟用 Cloudflare 同步',
+      'cfSyncEnableHint': '透過自建 Cloudflare Worker + D1 跨裝置同步閱讀紀錄',
+      'cfSyncServerUrl': '同步伺服器網址',
+      'cfSyncServerUrlHint': '點擊輸入 Worker 網址（https://...workers.dev）',
+      'cfSyncSecret': '同步金鑰',
+      'cfSyncSecretHint': '點擊輸入 SYNC_SECRET 密碼',
+      'cfSyncTestConnection': '測試連線',
+      'cfSyncAutoOnResume': '自動同步',
+      'cfSyncAutoOnResumeHint': '啟動與切回前景時自動增量同步（節流 30 秒）',
+      'cfSyncNow': '立即同步',
+      'cfSyncNowHint': '拉取並推送上次同步後的增量變更',
+      'cfSyncFull': '完整雙向同步',
+      'cfSyncFullHint': '重設游標並重新比對合併所有紀錄（適合新裝置首次同步）',
+      'cfSyncStatus': '同步狀態',
+      'cfSyncNotConfigured': '請先設定同步伺服器網址與同步金鑰',
+      'cfSyncInProgress': '同步進行中，請稍候',
     };
   }
 }

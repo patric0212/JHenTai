@@ -5,6 +5,7 @@ import 'package:jhentai/src/model/search_history.dart';
 import 'package:jhentai/src/service/tag_translation_service.dart';
 
 import '../database/database.dart';
+import 'cf_sync_service.dart';
 import 'jh_service.dart';
 
 SearchHistoryService searchHistoryService = SearchHistoryService();
@@ -60,17 +61,20 @@ class SearchHistoryService with JHLifeCircleBeanWithConfigStorage implements JHL
     }
 
     await saveBeanConfig();
+    cfSyncService.onConfigChanged('searchHistory');
   }
 
   Future<void> deleteHistory(SearchHistory searchHistory) async {
     if (histories.remove(searchHistory)) {
       await saveBeanConfig();
+      cfSyncService.onConfigChanged('searchHistory');
     }
   }
 
   Future<void> clearHistory() async {
     histories.clear();
     await clearBeanConfig();
+    cfSyncService.onConfigChanged('searchHistory');
   }
 
   /// find each pair and then translate, remains the parts which can't be translated

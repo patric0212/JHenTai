@@ -4,6 +4,7 @@ import 'package:jhentai/src/database/dao/gallery_history_dao.dart';
 import 'package:jhentai/src/database/database.dart';
 import 'package:jhentai/src/extension/list_extension.dart';
 import 'package:jhentai/src/model/gallery_history_model.dart';
+import 'cf_sync_service.dart';
 import 'jh_service.dart';
 import 'log.dart';
 
@@ -45,6 +46,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
           lastReadTime: DateTime.now().toString(),
         ),
       );
+      cfSyncService.onHistoryRecorded();
     } on Exception catch (e) {
       log.error('Record history failed!', e);
     }
@@ -58,6 +60,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
         await GalleryHistoryDao.batchReplaceHistory(partition);
         await Future.delayed(const Duration(milliseconds: 200));
       }
+      cfSyncService.onHistoryRecorded();
     } on Exception catch (e) {
       log.error('Record history failed!', e);
     }
@@ -66,11 +69,16 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
   Future<bool> delete(int gid) async {
     log.info('Delete history: $gid');
 
-    return await GalleryHistoryDao.deleteHistory(gid) > 0;
+    final bool deleted = await GalleryHistoryDao.deleteHistory(gid) > 0;
+    if (deleted) {
+      cfSyncService.onHistoryDeleted(gid);
+    }
+    return deleted;
   }
 
   Future<bool> deleteAll() async {
     log.info('Delete all historys');
+    await cfSyncService.onHistoryDeletedAll();
     return await GalleryHistoryDao.deleteAllHistory() > 0;
   }
 }

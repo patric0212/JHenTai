@@ -955,6 +955,25 @@ favnote：匹配收藏备注
       'permissionPermanentlyDeniedHint': '保存到相册需要相应权限。请在系统设置中为应用开启完全访问权限',
       'goToSetting': '去设置',
       'other': '其他',
+
+      /// cf sync
+      'cfSync': '云端同步',
+      'cfSyncEnable': '启用 Cloudflare 同步',
+      'cfSyncEnableHint': '通过自建 Cloudflare Worker + D1 跨设备同步阅读记录',
+      'cfSyncServerUrl': '同步服务器地址',
+      'cfSyncServerUrlHint': '点击输入 Worker 地址（https://...workers.dev）',
+      'cfSyncSecret': '同步密钥',
+      'cfSyncSecretHint': '点击输入 SYNC_SECRET 密码',
+      'cfSyncTestConnection': '测试连接',
+      'cfSyncAutoOnResume': '自动同步',
+      'cfSyncAutoOnResumeHint': '启动与切回前台时自动增量同步（节流 30 秒）',
+      'cfSyncNow': '立即同步',
+      'cfSyncNowHint': '拉取并推送上次同步后的增量变更',
+      'cfSyncFull': '完整双向同步',
+      'cfSyncFullHint': '重置游标并重新比对合并所有记录（适合新设备首次同步）',
+      'cfSyncStatus': '同步状态',
+      'cfSyncNotConfigured': '请先设置同步服务器地址与同步密钥',
+      'cfSyncInProgress': '同步进行中，请稍候',
     };
   }
 }

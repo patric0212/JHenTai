@@ -950,6 +950,25 @@ Example 2: Block comments with a score not exceeding 10————Comment Score
       'permissionPermanentlyDeniedHint': 'Saving to album requires permission. Please go to system settings and grant full access to this app',
       'goToSetting': 'Go to settings',
       'other': 'Other',
+
+      /// cf sync
+      'cfSync': 'Cloud Sync',
+      'cfSyncEnable': 'Enable Cloudflare Sync',
+      'cfSyncEnableHint': 'Sync reading records across devices via Cloudflare Worker + D1',
+      'cfSyncServerUrl': 'Sync Server URL',
+      'cfSyncServerUrlHint': 'Tap to enter Worker URL (https://...workers.dev)',
+      'cfSyncSecret': 'Sync Secret',
+      'cfSyncSecretHint': 'Tap to enter SYNC_SECRET',
+      'cfSyncTestConnection': 'Test Connection',
+      'cfSyncAutoOnResume': 'Auto Sync',
+      'cfSyncAutoOnResumeHint': 'Automatically sync on launch and resume (30s throttle)',
+      'cfSyncNow': 'Sync Now',
+      'cfSyncNowHint': 'Pull and push incremental changes since last sync',
+      'cfSyncFull': 'Full Two-Way Sync',
+      'cfSyncFullHint': 'Reset cursor and merge all records (ideal for initial setup)',
+      'cfSyncStatus': 'Sync Status',
+      'cfSyncNotConfigured': 'Please configure Server URL and Sync Secret first',
+      'cfSyncInProgress': 'Sync already in progress',
     };
   }
 }

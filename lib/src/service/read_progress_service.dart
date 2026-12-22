@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:jhentai/src/enum/config_enum.dart';
 import 'package:jhentai/src/extension/get_logic_extension.dart';
+import 'package:jhentai/src/service/cf_sync_service.dart';
 import 'package:jhentai/src/service/jh_service.dart';
 import 'package:jhentai/src/service/local_config_service.dart';
 
@@ -41,6 +42,16 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
     return progress;
   }
 
+  /// Apply read progress synced from remote without triggering another push
+  void applySyncedProgress(String recordKey, int? index) {
+    if (index == null) {
+      _progressCache.remove(recordKey);
+    } else {
+      _progressCache[recordKey] = index;
+    }
+    updateSafely(['$readProgressUpdateId::$recordKey']);
+  }
+
   /// Delete read progress for a gallery and notify listeners
   Future<void> deleteReadProgress(String recordKey) async {
     _progressCache.remove(recordKey);
@@ -49,6 +60,7 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
       subConfigKey: recordKey,
     );
     updateSafely(['$readProgressUpdateId::$recordKey']);
+    cfSyncService.onReadProgressDeleted(recordKey);
   }
 
   /// Update read progress and notify listeners
@@ -60,5 +72,6 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
       value: index.toString(),
     );
     updateSafely(['$readProgressUpdateId::$recordKey']);
+    cfSyncService.onReadProgressUpdated();
   }
 }

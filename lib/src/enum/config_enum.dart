@@ -42,6 +42,7 @@ enum ConfigEnum {
   searchHistory('searchHistory'),
   myTagsSetting('MyTagsSetting'),
   builtInBlockedUser('builtInBlockedUser'),
+  cfSyncSetting('cfSyncSetting'),
 
   /// page config
   downloadPageBodyType('downloadPageGalleryType'),
