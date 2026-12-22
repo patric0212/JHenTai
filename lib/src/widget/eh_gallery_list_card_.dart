@@ -60,10 +60,21 @@ class EHGalleryListCard extends StatelessWidget {
     );
   }
 
+  Color _cardBackgroundColor(BuildContext context) {
+    final Color base = UIConfig.backGroundColor(context);
+    if (!gallery.isExpunged) {
+      return base;
+    }
+    return Color.alphaBlend(
+      Colors.red.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.14 : 0.08),
+      base,
+    );
+  }
+
   Widget buildRoundGalleryCard(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: UIConfig.backGroundColor(context),
+        color: _cardBackgroundColor(context),
         boxShadow: [
           BoxShadow(
             color: UIConfig.galleryCardShadowColor(context),
@@ -93,7 +104,7 @@ class EHGalleryListCard extends StatelessWidget {
     }
 
     Widget child = ColoredBox(
-      color: UIConfig.backGroundColor(context),
+      color: _cardBackgroundColor(context),
       child: Row(children: children),
     );
 

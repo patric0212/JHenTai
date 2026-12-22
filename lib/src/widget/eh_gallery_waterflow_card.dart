@@ -48,7 +48,14 @@ class EHGalleryWaterFlowCard extends StatelessWidget {
   }
 
   Widget _buildCard(BuildContext context) {
+    final Color? expungedColor = gallery.isExpunged
+        ? Color.alphaBlend(
+            Colors.red.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.14 : 0.08),
+            UIConfig.backGroundColor(context),
+          )
+        : null;
     Widget child = Card(
+      color: expungedColor,
       child: listMode == ListMode.waterfallFlowSmall
           ? _buildSmallCard(context)
           : listMode == ListMode.waterfallFlowMedium

@@ -397,12 +397,98 @@ abstract class BasePageLogic extends GetxController with Scroll2TopLogicMixin {
 
     await state.searchConfigInitCompleter.future;
 
-    return ehRequest.requestGalleryPage(
+    final bool shouldMergeExpunged = preferenceSetting.mergeExpungedGalleries.isTrue &&
+        (state.searchConfig.searchType == SearchType.gallery || state.searchConfig.searchType == SearchType.watched) &&
+        !state.searchConfig.onlySearchExpungedGalleries;
+
+    if (!shouldMergeExpunged) {
+      return ehRequest.requestGalleryPage(
+        prevGid: prevGid,
+        nextGid: nextGid,
+        seek: seek,
+        searchConfig: state.searchConfig,
+        parser: EHSpiderParser.galleryPage2GalleryPageInfo,
+      );
+    }
+
+    final Future<GalleryPageInfo> normalFuture = ehRequest.requestGalleryPage<GalleryPageInfo>(
       prevGid: prevGid,
       nextGid: nextGid,
       seek: seek,
       searchConfig: state.searchConfig,
       parser: EHSpiderParser.galleryPage2GalleryPageInfo,
+    );
+
+    final Future<GalleryPageInfo?> expungedFuture = ehRequest
+        .requestGalleryPage<GalleryPageInfo>(
+          prevGid: prevGid,
+          nextGid: nextGid,
+          seek: seek,
+          searchConfig: state.searchConfig.copyWith(searchExpungedGalleries: true),
+          parser: EHSpiderParser.galleryPage2GalleryPageInfo,
+        )
+        .then<GalleryPageInfo?>((GalleryPageInfo value) => value)
+        .catchError((Object e) {
+      log.warning('Fetch expunged galleries for merge failed: $e');
+      return null;
+    });
+
+    final GalleryPageInfo normalPage = await normalFuture;
+    final GalleryPageInfo? expungedPage = await expungedFuture;
+
+    if (expungedPage == null || expungedPage.galleries.isEmpty) {
+      return normalPage;
+    }
+
+    final Set<int> normalGids = normalPage.galleries.map((Gallery g) => g.gid).toSet();
+    int minNormalGid = 0;
+    int maxNormalGid = 0;
+    for (final Gallery g in normalPage.galleries) {
+      if (g.gid > 0) {
+        if (minNormalGid == 0 || g.gid < minNormalGid) {
+          minNormalGid = g.gid;
+        }
+        if (g.gid > maxNormalGid) {
+          maxNormalGid = g.gid;
+        }
+      }
+    }
+
+    final List<Gallery> filteredExpunged = expungedPage.galleries.where((Gallery g) {
+      if (normalGids.contains(g.gid)) {
+        return false;
+      }
+      if (normalPage.nextGid != null && minNormalGid > 0 && g.gid < minNormalGid) {
+        return false;
+      }
+      if (prevGid != null && normalPage.prevGid != null && maxNormalGid > 0 && g.gid > maxNormalGid) {
+        return false;
+      }
+      return true;
+    }).map((Gallery g) {
+      g.isExpunged = true;
+      return g;
+    }).toList();
+
+    if (filteredExpunged.isEmpty) {
+      return GalleryPageInfo(
+        galleries: normalPage.galleries,
+        favoriteSortOrder: normalPage.favoriteSortOrder,
+        totalCount: normalPage.totalCount,
+        prevGid: normalPage.prevGid ?? expungedPage.prevGid,
+        nextGid: normalPage.nextGid ?? expungedPage.nextGid,
+      );
+    }
+
+    final List<Gallery> merged = [...normalPage.galleries, ...filteredExpunged]
+      ..sort((Gallery a, Gallery b) => b.gid.compareTo(a.gid));
+
+    return GalleryPageInfo(
+      galleries: merged,
+      favoriteSortOrder: normalPage.favoriteSortOrder,
+      totalCount: normalPage.totalCount,
+      prevGid: normalPage.prevGid ?? expungedPage.prevGid,
+      nextGid: normalPage.nextGid ?? expungedPage.nextGid,
     );
   }
 

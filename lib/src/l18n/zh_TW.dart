@@ -36,6 +36,8 @@ class zh_TW {
       'edit': '編輯',
       'confirmDestructiveActions': '二次確認破壞性操作',
       'confirmDestructiveActionsHint': '開啟後，在下載頁刪除任務、重新下載等破壞性操作前會彈出確認框',
+      'mergeExpungedGalleries': '合併顯示已移除畫廊',
+      'mergeExpungedGalleriesHint': '瀏覽與搜尋時自動併入已刪除庫並標記暗紅底色（僅搜尋已移除時不重複請求）',
 
       'home': "首頁",
       'gallery': "畫廊",

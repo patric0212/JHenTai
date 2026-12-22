@@ -36,6 +36,8 @@ class zh_CN {
       'edit': '编辑',
       'confirmDestructiveActions': '二次确认破坏性操作',
       'confirmDestructiveActionsHint': '开启后，在下载页删除任务、重新下载等破坏性操作前会弹出确认框',
+      'mergeExpungedGalleries': '合并显示已移除画廊',
+      'mergeExpungedGalleriesHint': '浏览与搜索时自动并入已删除库并标记暗红底色（仅搜索已移除时不重复请求）',
 
       'home': "主页",
       'gallery': "画廊",

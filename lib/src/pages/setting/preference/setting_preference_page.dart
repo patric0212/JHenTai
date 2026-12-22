@@ -56,6 +56,7 @@ class SettingPreferencePage extends StatelessWidget {
               _buildShowEncounterMonster(),
               _buildUseBuiltInBlockedUsers(),
               _buildConfirmDestructiveActions(),
+              _buildMergeExpungedGalleries(),
               _buildBlockRules(),
             ],
           ).withListTileTheme(context),
@@ -497,6 +498,15 @@ class SettingPreferencePage extends StatelessWidget {
       subtitle: Text('confirmDestructiveActionsHint'.tr),
       value: preferenceSetting.confirmDestructiveActions.value,
       onChanged: preferenceSetting.saveConfirmDestructiveActions,
+    );
+  }
+
+  Widget _buildMergeExpungedGalleries() {
+    return SwitchListTile(
+      title: Text('mergeExpungedGalleries'.tr),
+      subtitle: Text('mergeExpungedGalleriesHint'.tr),
+      value: preferenceSetting.mergeExpungedGalleries.value,
+      onChanged: preferenceSetting.saveMergeExpungedGalleries,
     );
   }
 }

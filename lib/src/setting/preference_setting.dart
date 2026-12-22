@@ -40,6 +40,7 @@ class PreferenceSetting with JHLifeCircleBeanWithConfigStorage implements JHLife
   RxBool useBuiltInBlockedUsers = true.obs;
   Rx<DownloadPageGalleryType> defaultDownloadTab = DownloadPageGalleryType.download.obs;
   RxBool confirmDestructiveActions = false.obs;
+  RxBool mergeExpungedGalleries = false.obs;
 
   @override
   ConfigEnum get configEnum => ConfigEnum.preferenceSetting;
@@ -77,6 +78,7 @@ class PreferenceSetting with JHLifeCircleBeanWithConfigStorage implements JHLife
     useBuiltInBlockedUsers.value = map['useBuiltInBlockedUsers'] ?? useBuiltInBlockedUsers.value;
     defaultDownloadTab.value = DownloadPageGalleryType.values[map['defaultDownloadTab'] ?? DownloadPageGalleryType.download.index];
     confirmDestructiveActions.value = map['confirmDestructiveActions'] ?? confirmDestructiveActions.value;
+    mergeExpungedGalleries.value = map['mergeExpungedGalleries'] ?? mergeExpungedGalleries.value;
   }
 
   @override
@@ -109,6 +111,7 @@ class PreferenceSetting with JHLifeCircleBeanWithConfigStorage implements JHLife
       'useBuiltInBlockedUsers': useBuiltInBlockedUsers.value,
       'defaultDownloadTab': defaultDownloadTab.value.index,
       'confirmDestructiveActions': confirmDestructiveActions.value,
+      'mergeExpungedGalleries': mergeExpungedGalleries.value,
     });
   }
 
@@ -278,6 +281,12 @@ class PreferenceSetting with JHLifeCircleBeanWithConfigStorage implements JHLife
   Future<void> saveConfirmDestructiveActions(bool confirmDestructiveActions) async {
     log.debug('saveConfirmDestructiveActions:$confirmDestructiveActions');
     this.confirmDestructiveActions.value = confirmDestructiveActions;
+    await saveBeanConfig();
+  }
+
+  Future<void> saveMergeExpungedGalleries(bool mergeExpungedGalleries) async {
+    log.debug('saveMergeExpungedGalleries:$mergeExpungedGalleries');
+    this.mergeExpungedGalleries.value = mergeExpungedGalleries;
     await saveBeanConfig();
   }
 }

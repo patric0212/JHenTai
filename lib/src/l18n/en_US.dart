@@ -36,6 +36,8 @@ class en_US {
       'edit': 'Edit',
       'confirmDestructiveActions': 'Confirm destructive actions',
       'confirmDestructiveActionsHint': 'Show a confirmation dialog before destructive actions such as deleting tasks or re-downloading in the download page',
+      'mergeExpungedGalleries': 'Merge expunged galleries',
+      'mergeExpungedGalleriesHint': 'Automatically merge expunged results with a dark red tint when browsing and searching',
 
       'home': "Home",
       'gallery': "Gallery",
