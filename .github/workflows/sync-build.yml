@@ -94,9 +94,8 @@ jobs:
           cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
           def MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
 
-          def configureRepos = { repoHandler ->
+          def redirectMavenCentral = { repoHandler ->
               try {
-                  repoHandler.maven { url = MIRROR_URL }
                   repoHandler.all { ArtifactRepository repo ->
                       if (repo instanceof MavenArtifactRepository) {
                           def u = repo.url.toString()
@@ -112,15 +111,20 @@ jobs:
           }
 
           beforeSettings { settings ->
-              configureRepos(settings.pluginManagement.repositories)
+              settings.pluginManagement.repositories {
+                  maven { url = MIRROR_URL }
+                  google()
+                  gradlePluginPortal()
+              }
+              redirectMavenCentral(settings.pluginManagement.repositories)
               try {
-                  configureRepos(settings.dependencyResolutionManagement.repositories)
+                  redirectMavenCentral(settings.dependencyResolutionManagement.repositories)
               } catch (Throwable ignored) {}
           }
 
           allprojects {
-              configureRepos(buildscript.repositories)
-              configureRepos(repositories)
+              redirectMavenCentral(buildscript.repositories)
+              redirectMavenCentral(repositories)
           }
           EOF
 
