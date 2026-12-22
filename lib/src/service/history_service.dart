@@ -46,7 +46,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
           lastReadTime: DateTime.now().toString(),
         ),
       );
-      cfSyncService.onHistoryRecorded();
+      cfSyncService.onHistoryRecorded(gallery.galleryUrl.gid);
     } on Exception catch (e) {
       log.error('Record history failed!', e);
     }
@@ -60,7 +60,7 @@ class HistoryService with JHLifeCircleBeanErrorCatch implements JHLifeCircleBean
         await GalleryHistoryDao.batchReplaceHistory(partition);
         await Future.delayed(const Duration(milliseconds: 200));
       }
-      cfSyncService.onHistoryRecorded();
+      cfSyncService.onHistoryBatchRecorded(galleries.map((GalleryHistoryV2Data e) => e.gid).toList());
     } on Exception catch (e) {
       log.error('Record history failed!', e);
     }

@@ -966,7 +966,7 @@ favnote：匹配收藏备注
       'cfSyncSecretHint': '点击输入 SYNC_SECRET 密码',
       'cfSyncTestConnection': '测试连接',
       'cfSyncAutoOnResume': '自动同步',
-      'cfSyncAutoOnResumeHint': '启动与切回前台时自动增量同步（节流 30 秒）',
+      'cfSyncAutoOnResumeHint': '启动与切回前台时自动拉取（节流 60 秒）；翻页停顿 15 秒或切后台时静默推送',
       'cfSyncNow': '立即同步',
       'cfSyncNowHint': '拉取并推送上次同步后的增量变更',
       'cfSyncFull': '完整双向同步',

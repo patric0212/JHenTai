@@ -967,7 +967,7 @@ favnote：配對收藏備註
       'cfSyncSecretHint': '點擊輸入 SYNC_SECRET 密碼',
       'cfSyncTestConnection': '測試連線',
       'cfSyncAutoOnResume': '自動同步',
-      'cfSyncAutoOnResumeHint': '啟動與切回前景時自動增量同步（節流 30 秒）',
+      'cfSyncAutoOnResumeHint': '啟動與切回前景時自動拉取（節流 60 秒）；翻頁停頓 15 秒或切背景時靜默推送',
       'cfSyncNow': '立即同步',
       'cfSyncNowHint': '拉取並推送上次同步後的增量變更',
       'cfSyncFull': '完整雙向同步',

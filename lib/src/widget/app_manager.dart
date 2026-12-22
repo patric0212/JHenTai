@@ -157,6 +157,7 @@ class _AppManagerState extends State<AppManager> with WidgetsBindingObserver {
 
   void _onInactive() {
     log.debug('App is hidden');
+    cfSyncService.onAppInactive();
 
     if (securitySetting.enableAuthOnResume.isTrue) {
       lastInactiveTime ??= DateTime.now();

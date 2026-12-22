@@ -961,7 +961,7 @@ Example 2: Block comments with a score not exceeding 10————Comment Score
       'cfSyncSecretHint': 'Tap to enter SYNC_SECRET',
       'cfSyncTestConnection': 'Test Connection',
       'cfSyncAutoOnResume': 'Auto Sync',
-      'cfSyncAutoOnResumeHint': 'Automatically sync on launch and resume (30s throttle)',
+      'cfSyncAutoOnResumeHint': 'Auto-pull on launch/resume (60s throttle); silent push after 15s idle or background',
       'cfSyncNow': 'Sync Now',
       'cfSyncNowHint': 'Pull and push incremental changes since last sync',
       'cfSyncFull': 'Full Two-Way Sync',

@@ -72,6 +72,6 @@ class ReadProgressService extends GetxController with JHLifeCircleBeanErrorCatch
       value: index.toString(),
     );
     updateSafely(['$readProgressUpdateId::$recordKey']);
-    cfSyncService.onReadProgressUpdated();
+    cfSyncService.onReadProgressUpdated(recordKey);
   }
 }
