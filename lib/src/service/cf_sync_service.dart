@@ -67,7 +67,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
 
   int _parseLocalTimeToUtcMs(String raw) {
     final DateTime? dt = DateTime.tryParse(raw);
-    if (dt == null) return 0;
+    if (dt == null) {
+      return 0;
+    }
     return dt.toUtc().millisecondsSinceEpoch;
   }
 
@@ -180,9 +182,15 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
     if (_suppressLocalHooks || cfSyncSetting.enableSync.isFalse) {
       return;
     }
-    if (configKey == 'searchHistory' && cfSyncSetting.syncSearchHistory.isFalse) return;
-    if (configKey == 'quickSearch' && cfSyncSetting.syncQuickSearch.isFalse) return;
-    if (configKey == 'blockRules' && cfSyncSetting.syncBlockRules.isFalse) return;
+    if (configKey == 'searchHistory' && cfSyncSetting.syncSearchHistory.isFalse) {
+      return;
+    }
+    if (configKey == 'quickSearch' && cfSyncSetting.syncQuickSearch.isFalse) {
+      return;
+    }
+    if (configKey == 'blockRules' && cfSyncSetting.syncBlockRules.isFalse) {
+      return;
+    }
 
     cfSyncSetting.dirtyConfigs.add(configKey);
     if (configKey == 'blockRules') {
@@ -193,7 +201,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
   }
 
   void _scheduleDebouncedPush() {
-    if (!cfSyncSetting.isConfigured) return;
+    if (!cfSyncSetting.isConfigured) {
+      return;
+    }
     _pushDebounceTimer?.cancel();
     _pushDebounceTimer = Timer(_pushDebounceDuration, () {
       unawaited(syncNow(silent: true));
@@ -321,7 +331,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
 
       final Map<String, dynamic> nextCursor = (data['nextCursor'] as Map?)?.cast<String, dynamic>() ?? {};
       final int nextSince = (nextCursor['since'] as num?)?.toInt() ?? maxPullSeq;
-      if (nextSince > maxPullSeq) maxPullSeq = nextSince;
+      if (nextSince > maxPullSeq) {
+        maxPullSeq = nextSince;
+      }
 
       historySince = (nextCursor['historySince'] as num?)?.toInt() ?? historySince;
       historyAfterGid = nextCursor['historyAfterGid']?.toString() ?? historyAfterGid;
@@ -354,9 +366,13 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
     final List<int> toDelete = [];
 
     for (final dynamic raw in items) {
-      if (raw is! Map) continue;
+      if (raw is! Map) {
+        continue;
+      }
       final int gid = (raw['gid'] as num?)?.toInt() ?? -1;
-      if (gid <= 0) continue;
+      if (gid <= 0) {
+        continue;
+      }
 
       final bool deleted = raw['deleted'] == true;
       final int remoteUpdatedAt = (raw['clientUpdatedAt'] as num?)?.toInt() ?? 0;
@@ -375,7 +391,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
         cfSyncSetting.pendingHistoryDeletes.remove(gid.toString());
       } else {
         final String jsonBody = raw['jsonBody']?.toString() ?? '';
-        if (jsonBody.isEmpty) continue;
+        if (jsonBody.isEmpty) {
+          continue;
+        }
         final String localTimeStr = _formatUtcMsToLocalString(lastReadAt);
         toUpsert.add(
           GalleryHistoryV2Data(
@@ -407,9 +425,13 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
     int applied = 0;
 
     for (final dynamic raw in items) {
-      if (raw is! Map) continue;
+      if (raw is! Map) {
+        continue;
+      }
       final String gid = raw['gid']?.toString().trim() ?? '';
-      if (gid.isEmpty) continue;
+      if (gid.isEmpty) {
+        continue;
+      }
 
       final bool deleted = raw['deleted'] == true;
       final int remoteUpdatedAt = (raw['clientUpdatedAt'] as num?)?.toInt() ?? 0;
@@ -449,7 +471,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
     int applied = 0;
 
     for (final dynamic raw in items) {
-      if (raw is! Map) continue;
+      if (raw is! Map) {
+        continue;
+      }
       final String configKey = raw['configKey']?.toString() ?? '';
       final String payload = raw['payload']?.toString() ?? '';
       final int remoteUpdatedAt = (raw['clientUpdatedAt'] as num?)?.toInt() ?? 0;
@@ -457,7 +481,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
       if (configKey == 'searchHistory' && cfSyncSetting.syncSearchHistory.isTrue) {
         final List<LocalConfig> rows = await localConfigService.readWithAllSubKeys(configKey: ConfigEnum.searchHistory);
         final int localUpdatedAt = rows.isEmpty ? -1 : _parseLocalTimeToUtcMs(rows.first.utime);
-        if (remoteUpdatedAt < localUpdatedAt) continue;
+        if (remoteUpdatedAt < localUpdatedAt) {
+          continue;
+        }
 
         await appDb.managers.localConfig.create(
           (l) => l(
@@ -476,7 +502,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
       } else if (configKey == 'quickSearch' && cfSyncSetting.syncQuickSearch.isTrue) {
         final List<LocalConfig> rows = await localConfigService.readWithAllSubKeys(configKey: ConfigEnum.quickSearch);
         final int localUpdatedAt = rows.isEmpty ? -1 : _parseLocalTimeToUtcMs(rows.first.utime);
-        if (remoteUpdatedAt < localUpdatedAt) continue;
+        if (remoteUpdatedAt < localUpdatedAt) {
+          continue;
+        }
 
         await appDb.managers.localConfig.create(
           (l) => l(
@@ -493,7 +521,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
         applied++;
       } else if (configKey == 'blockRules' && cfSyncSetting.syncBlockRules.isTrue) {
         final int localUpdatedAt = cfSyncSetting.blockRulesUpdatedAt.value;
-        if (remoteUpdatedAt < localUpdatedAt) continue;
+        if (remoteUpdatedAt < localUpdatedAt) {
+          continue;
+        }
 
         final List<dynamic> decoded = jsonDecode(payload) as List<dynamic>;
         final List<LocalBlockRule> rules = decoded.map((e) => LocalBlockRule.fromJson((e as Map).cast<String, dynamic>())).toList();
@@ -622,7 +652,9 @@ class CfSyncService extends GetxController with JHLifeCircleBeanErrorCatch imple
           ? configPayload.sublist(offset, (offset + _pushBatchSize).clamp(0, configPayload.length))
           : const [];
 
-      if (hChunk.isEmpty && pChunk.isEmpty && cChunk.isEmpty) break;
+      if (hChunk.isEmpty && pChunk.isEmpty && cChunk.isEmpty) {
+        break;
+      }
 
       await _dio.post(
         '${cfSyncSetting.normalizedServerUrl}/api/sync/push',
