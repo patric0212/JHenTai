@@ -94,33 +94,48 @@ jobs:
           cat <<'EOF' > ~/.gradle/init.d/maven-mirror.gradle
           def MIRROR_URL = "https://maven-central.storage-download.googleapis.com/maven2/"
 
-          def prependMirror = { repoHandler ->
+          def configureRepos = { repoHandler ->
               try {
-                  def m = repoHandler.maven { url = MIRROR_URL }
-                  repoHandler.remove(m)
-                  repoHandler.addFirst(m)
+                  repoHandler.maven { url = MIRROR_URL }
+                  repoHandler.all { ArtifactRepository repo ->
+                      if (repo instanceof MavenArtifactRepository) {
+                          def u = repo.url.toString()
+                          if (u.startsWith("https://repo.maven.apache.org/maven2") || u.startsWith("https://repo1.maven.org/maven2")) {
+                              println "[maven-mirror] Redirecting ${u} -> ${MIRROR_URL}"
+                              repo.setUrl(MIRROR_URL)
+                          }
+                      }
+                  }
+              } catch (Throwable t) {
+                  println "[maven-mirror] warn: ${t.message}"
+              }
+          }
+
+          beforeSettings { settings ->
+              configureRepos(settings.pluginManagement.repositories)
+              try {
+                  configureRepos(settings.dependencyResolutionManagement.repositories)
               } catch (Throwable ignored) {}
           }
 
-          gradle.settingsEvaluated { settings ->
-              prependMirror(settings.pluginManagement.repositories)
-              prependMirror(settings.dependencyResolutionManagement.repositories)
-          }
-
-          gradle.allprojects { proj ->
-              prependMirror(proj.buildscript.repositories)
-              prependMirror(proj.repositories)
+          allprojects {
+              configureRepos(buildscript.repositories)
+              configureRepos(repositories)
           }
           EOF
 
       - name: Build APKs (split-per-abi)
+        shell: bash
         run: |
+          set -o pipefail
           for attempt in 1 2 3; do
             echo "=== Android APK build attempt $attempt ==="
-            if flutter build apk -t lib/src/main.dart --release --split-per-abi; then
+            if flutter build apk -t lib/src/main.dart --release --split-per-abi 2>&1 | tee /tmp/android-build.log; then
               break
             fi
             if [ "$attempt" -eq 3 ]; then
+              ERR_TAIL=$(tail -n 30 /tmp/android-build.log | tr '\n' ' ')
+              echo "::error::Android build failed: $ERR_TAIL"
               exit 1
             fi
             sleep 15
